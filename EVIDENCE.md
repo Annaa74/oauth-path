@@ -18,8 +18,17 @@
 
 ## Not yet verified
 
-- A real OpenRouter request, because the user's key is not configured yet. Mock tests are not live research evidence.
-- Hosted deployment and source repository publication.
+- A real Hugging Face request, because the user's key is not configured yet. Mock tests are not live research evidence.
+- The new Hugging Face path has not been live-tested. The previous demo was deployed publicly and the source repository was verified PUBLIC on GitHub.
 - GitHub registration console was opened in the browser. It redirected to sign-in, so the attempt stopped at a human login handoff. No client was registered; no consent or approval was obtained.
 
 These entries must be updated after further verification; do not interpret an implementation as evidence of a live test.
+
+## Hugging Face migration
+
+- Hugging Face chat-completion documentation checked for its router endpoint and HF_TOKEN authentication.
+- Qwen/Qwen3-32B model card lists Apache 2.0. The Hub API returned a live DeepInfra conversational provider mapping.
+- Retrieval now precedes inference, with source ID/URL checks against fetched documents. Inference is not called when retrieval finds no OAuth evidence.
+- Hosted inference still requires a token and available credits; no live inference success is claimed.
+
+- Migration verification: 12 automated checks passed and the Worker build completed. A real read-only Notion documentation run retrieved two Notion pages and two general OAuth references; a linked token endpoint returned HTTP 400 and was logged as a failed source. This verifies retrieval, not model generation or OAuth setup.

@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-import getpass, os, secrets
+import getpass, os, secrets, tempfile
 from pathlib import Path
 p=Path(__file__).parent/'.env.local'
-key=getpass.getpass('OpenRouter API key (hidden): ').strip()
-if not key or any(c in key for c in '\r\n'): raise SystemExit('Invalid key input')
-model=input('OpenRouter model [openai/gpt-4.1-mini]: ').strip() or 'openai/gpt-4.1-mini'
+key=getpass.getpass('Hugging Face token (hidden; inference permission required): ').strip()
+if not key.startswith('hf_') or any(c.isspace() for c in key): raise SystemExit('Invalid Hugging Face token')
+model=input('Hugging Face model [Qwen/Qwen3-32B:deepinfra]: ').strip() or 'Qwen/Qwen3-32B:deepinfra'
 if any(c in model for c in '\r\n'): raise SystemExit('Invalid model')
-fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
-with os.fdopen(fd,'w') as f:f.write('OPENROUTER_API_KEY='+key+'\nOPENROUTER_MODEL='+model+'\nDEMO_ACCESS_CODE='+secrets.token_urlsafe(18)+'\n')
-os.chmod(p,0o600)
-print('Configured locally. Key is hidden and excluded from Git. Tell Codex: key configured.')
+fd,temporary=tempfile.mkstemp(prefix='.env.setup-',dir=p.parent)
+try:
+    with os.fdopen(fd,'w') as f:
+        f.write('HF_TOKEN='+key+'\nHF_MODEL='+model+'\nDEMO_ACCESS_CODE='+secrets.token_urlsafe(18)+'\n')
+    os.replace(temporary,p)
+finally:
+    if os.path.exists(temporary): os.unlink(temporary)
+print('Hugging Face configured locally. Token is hidden and excluded from Git. Tell Codex: HF configured.')
